@@ -23,6 +23,11 @@ RUN ([ -d /lib/systemd/system/sysinit.target.wants ] && cd /lib/systemd/system/s
 # install thin-edge.io
 RUN curl -fsSL https://thin-edge.io/install.sh | sh -s
 
+# The EPEL mosquitto package runs the service as the mosquitto user and expects
+# it to own /etc/mosquitto, but on rockylinux minimal the files are installed as
+# root:root, so mosquitto cannot read its config. Restore the package's ownership.
+RUN rpm --setugids mosquitto
+
 # rockylinux minimal uses a single cert.pem file instead of the ssl directory
 RUN tedge config set c8y.root_cert_path /etc/ssl/cert.pem
 
